@@ -14,9 +14,24 @@ from PIL import Image
 HERE = Path(__file__).resolve().parents[1]
 ROOT = HERE.parent
 OUT = HERE / 'build'
+DEFAULT_SITE_URL = 'https://csapp.sunnymaria.com/'
 spec = importlib.util.spec_from_file_location('chapters', ROOT / '维护工具/tools/build_chapters.py')
 chapters = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(chapters)
+
+
+def resolve_site_url(raw=None):
+    candidate = (os.environ.get('SITE_URL', '') if raw is None else raw).strip() or DEFAULT_SITE_URL
+    parsed = urlsplit(candidate)
+    if parsed.scheme not in ('http', 'https') or not parsed.netloc:
+        raise ValueError(f'Invalid SITE_URL: {candidate}')
+    path = parsed.path if parsed.path.endswith('/') else parsed.path + '/'
+    return f'{parsed.scheme}://{parsed.netloc}{path}'
+
+
+def site_path(site_url):
+    path = urlsplit(site_url).path or '/'
+    return path if path.endswith('/') else path + '/'
 
 
 def title(path):
@@ -145,12 +160,14 @@ def generate():
                 refs.append(d/'练习题答案.md')
         contents.append({'section':title(index),'href':mapping[index.resolve()].as_posix(),'contents':[entry(p) for p in refs]})
     contents.extend([entry(ROOT/'参考文献.md'),entry(ROOT/'答案编校说明.md')])
+    site_url = resolve_site_url()
+    base_path = site_path(site_url)
     config = {
-        'project':{'type':'website','output-dir':'_site','resources':['assets/**']},
+        'project':{'type':'website','output-dir':'_site','resources':['assets/**','reader.js']},
         'lang':'zh', 'from':'markdown-smart-implicit_figures', 'execute':{'enabled':False},
         'website':{
             'title':'CSAPP 中文阅读',
-            'site-url':'https://sunnymaria.github.io/csapp-zh-markdown/',
+            'site-url':site_url,
             'page-navigation':True,
             'search':{'location':'navbar','type':'overlay'},
             'navbar':{'title':'CSAPP 中文阅读','left':[{'text':'正文','href':'index.qmd'}, {'text':'实验','href':'labs/index.qmd'}, {'text':'关于','href':'guide.qmd'}], 'right':[{'icon':'github','href':'https://github.com/SunnyMaria/csapp-zh-markdown','aria-label':'GitHub 仓库'}]},
@@ -169,7 +186,7 @@ def generate():
     shutil.copy2(HERE/'styles/reader.css',OUT/'styles.css')
     shutil.copy2(HERE/'styles/local-fonts.scss',OUT/'local-fonts.scss')
     shutil.copy2(HERE/'scripts/reader.js',OUT/'reader.js')
-    (OUT/'reader.html').write_text('<script src="/reader.js" defer></script>\n', encoding='utf-8')
+    (OUT/'reader.html').write_text(f'<script src="{base_path}reader.js" defer></script>\n', encoding='utf-8')
     (OUT/'manifest.json').write_text(json.dumps({'pages':manifest,'assets':{p.relative_to(ROOT).as_posix():v.as_posix() for p,v in assets.items()}},ensure_ascii=False,indent=2),encoding='utf-8')
     print(f'Generated {len(mapping)} pages and copied {len(assets)} assets; book sources unchanged.')
 

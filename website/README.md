@@ -75,6 +75,6 @@ npm run test:search --prefix website
 - Settings → Pages → Source 选择 GitHub Actions。
 - Settings → Environments → github-pages 中，允许 `main` 分支部署；正式部署成功后可删除旧的开发分支规则。
 
-在仓库 Actions 页面查看 `Publish website` 运行结果。网址为 `https://sunnymaria.github.io/csapp-zh-markdown/`，仓库 README 顶部提供在线阅读入口。
+在仓库 Actions 页面查看 `Publish website` 运行结果。当前主站网址为 `https://csapp.sunnymaria.com/`（旧的 `https://sunnymaria.github.io/csapp-zh-markdown/` 由 GitHub Pages 自动 301 跳转），仓库 README 顶部提供在线阅读入口。构建脚本会通过 `SITE_URL` 自动同步 GitHub Pages 后台配置的域名，后续更换域名无需改动构建逻辑。
 
 工作流通过 `main` 的 push 或 Actions 页的手动运行触发，仅允许 `main` 执行部署。网站改动仍可先在开发分支本地验证，再合并上线。

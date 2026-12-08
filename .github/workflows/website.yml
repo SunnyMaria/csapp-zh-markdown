@@ -27,6 +27,7 @@ jobs:
           persist-credentials: false
 
       - name: Check Pages configuration
+        id: pages
         uses: actions/configure-pages@v5
 
       - name: Install Quarto
@@ -41,6 +42,8 @@ jobs:
           python3 维护工具/tools/check_supplements.py
 
       - name: Generate reading pages
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
           python3 -m pip install -r website/requirements.txt
           python3 -m unittest discover -s website/tests -p 'test_*.py'

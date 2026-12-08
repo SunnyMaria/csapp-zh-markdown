@@ -1,8 +1,10 @@
 import importlib.util
+import os
 import tempfile
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
+from unittest import mock
 
 from PIL import Image
 
@@ -57,6 +59,29 @@ class NavigationTests(unittest.TestCase):
         ])
         self.assertEqual(len(paths), len(set(paths)))
         self.assertIn('simguide-zh', [p.stem for p in paths[8:]])
+
+
+class SiteUrlTests(unittest.TestCase):
+    def test_defaults_to_custom_domain_when_env_absent(self):
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop('SITE_URL', None)
+            self.assertEqual(build.resolve_site_url(), 'https://csapp.sunnymaria.com/')
+            self.assertEqual(build.site_path(build.resolve_site_url()), '/')
+
+    def test_normalizes_root_and_subpath_site_urls(self):
+        with mock.patch.dict(os.environ, {'SITE_URL': 'https://csapp.sunnymaria.com'}, clear=False):
+            url = build.resolve_site_url()
+            self.assertEqual(url, 'https://csapp.sunnymaria.com/')
+            self.assertEqual(build.site_path(url), '/')
+        sub = build.resolve_site_url('https://sunnymaria.github.io/csapp-zh-markdown')
+        self.assertEqual(sub, 'https://sunnymaria.github.io/csapp-zh-markdown/')
+        self.assertEqual(build.site_path(sub), '/csapp-zh-markdown/')
+
+    def test_rejects_invalid_site_url(self):
+        with self.assertRaises(ValueError):
+            build.resolve_site_url('javascript:alert(1)')
+        with self.assertRaises(ValueError):
+            build.resolve_site_url('/relative-only')
 
 
 if __name__ == '__main__':

@@ -25,7 +25,18 @@ class Page(HTMLParser):
                 self.refs.append(attrs[key])
 
 
+def site_prefix():
+    quarto = HERE/'build/_quarto.yml'
+    if not quarto.is_file():
+        return '/'
+    config = json.loads(quarto.read_text(encoding='utf-8'))
+    path = urlsplit(config.get('website', {}).get('site-url', '/')).path or '/'
+    return path if path.endswith('/') else path + '/'
+
+
 def main():
+    site_root = SITE.resolve()
+    prefix = site_prefix()
     manifest = json.loads((HERE/'build/manifest.json').read_text(encoding='utf-8'))
     errors = []
     for entry in manifest['pages']:
@@ -43,11 +54,14 @@ def main():
                 continue
             target = (path.parent/unquote(parsed.path)).resolve() if parsed.path else path
             if parsed.path.startswith('/'):
-                target = (SITE/unquote(parsed.path).removeprefix('/csapp-zh-markdown/').lstrip('/')).resolve()
+                rel = unquote(parsed.path)
+                if prefix != '/' and rel.startswith(prefix):
+                    rel = rel[len(prefix):]
+                target = (SITE/rel.lstrip('/')).resolve()
             if target.is_dir():
                 target = target/'index.html'
             refs += 1
-            if not target.exists():
+            if not target.is_relative_to(site_root) or not target.exists():
                 errors.append(f'{path.relative_to(SITE)}: missing {ref}')
             elif parsed.fragment and target in pages and unquote(parsed.fragment) not in pages[target].ids:
                 errors.append(f'{path.relative_to(SITE)}: missing anchor {ref}')

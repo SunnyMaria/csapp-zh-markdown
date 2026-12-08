@@ -1,6 +1,6 @@
 # CSAPP 中文 Markdown 学习资料
 
-**[在线阅读](https://sunnymaria.github.io/csapp-zh-markdown/)**
+**[在线阅读](https://csapp.sunnymaria.com/)**
 
 ## 为什么建立这个仓库
 
@@ -96,7 +96,7 @@ Architecture Lab 的配套资料见 [Y86-64 模拟器指南](实验/archlab-zh/s
 
 ## 在线阅读与本地使用
 
-**在线阅读：** 打开 [CSAPP 中文阅读网站](https://sunnymaria.github.io/csapp-zh-markdown/)，即可阅读正文、查阅答案和使用实验资料，无需下载或安装软件。网站提供章节导航、全文搜索、前后页跳转和深色模式，支持电脑与手机访问。
+**在线阅读：** 打开 [CSAPP 中文阅读网站](https://csapp.sunnymaria.com/)，即可阅读正文、查阅答案和使用实验资料，无需下载或安装软件。网站提供章节导航、全文搜索、前后页跳转和深色模式，支持电脑与手机访问。
 
 **GitHub 阅读：** 也可以直接通过本页目录，在仓库中查看 Markdown。各章 `README.md` 是导航页，`chapter.md` 是整章正文。
 
