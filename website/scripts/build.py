@@ -176,7 +176,7 @@ def generate():
         },
         'format':{'html':{
             'theme':{'light':['cosmo','local-fonts.scss'],'dark':['darkly','local-fonts.scss']},
-            'grid':{'sidebar-width':'260px','body-width':'780px','margin-width':'180px','gutter-width':'1.5rem'},
+            'grid':{'sidebar-width':'260px','body-width':'860px','margin-width':'200px','gutter-width':'1.5rem'},
             'css':'styles.css','include-after-body':'reader.html',
             'toc':True,'toc-title':'本页目录','toc-depth':3,'number-sections':False,
             'code-copy':True,'code-overflow':'scroll','anchor-sections':True,

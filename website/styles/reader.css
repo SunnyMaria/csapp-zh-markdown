@@ -50,6 +50,24 @@ body.quarto-dark #TOC a { color: #9de0ce !important; }
 #title-block-header .breadcrumb { background: transparent; padding: 0; }
 body.quarto-dark .breadcrumb-item,
 body.quarto-dark .breadcrumb-item.active { color: #c8d0d6; }
+@media (min-width: 1200px) {
+  body.docked #quarto-content.page-columns {
+    grid-template-columns:
+      [screen-start] 1.5rem
+      [screen-start-inset page-start] 112px
+      [page-start-inset] 62px
+      [body-start-outset] 62px
+      [body-start] minmax(2rem, 1.25fr)
+      [body-content-start] minmax(560px, 860px)
+      [body-content-end] minmax(2rem, 1fr)
+      [body-end] 24px
+      [body-end-outset] 152px
+      [page-end-inset] 24px
+      [page-end] 0px
+      [screen-end-inset] 1.5rem
+      [screen-end];
+  }
+}
 @media (max-width: 767px) {
   main.content { font-size: 16px; }
   main h1 { font-size: 25px; }
